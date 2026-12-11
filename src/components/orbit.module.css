@@ -1,0 +1,51 @@
+/* ORBIT: drawn in fused dots, and under the pointer a lens onto the real band */
+@property --lens {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+.band {
+  position: relative;
+  /* no frame: the band sits on the page's own paper, as the hero's dots do */
+  height: clamp(340px, 40vw, 520px);
+  overflow: hidden;
+  touch-action: pan-y;
+  --mx: 50%;
+  --my: 50%;
+  --lens: 0px;
+  transition: --lens 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.band[data-lens="on"] {
+  --lens: clamp(150px, 16vw, 210px);
+}
+.tall {
+  height: clamp(380px, 48vw, 620px);
+}
+
+/* the render sits where the dots are drawn: centred, 86% high, at most 90% wide */
+.render {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: radial-gradient(circle at var(--mx) var(--my), #000 calc(var(--lens) * 0.6), transparent var(--lens));
+  -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), #000 calc(var(--lens) * 0.6), transparent var(--lens));
+}
+.render img {
+  position: absolute;
+  inset: 7% 5%;
+  width: 90%;
+  height: 86%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.dots {
+  mask-image: radial-gradient(circle at var(--mx) var(--my), transparent calc(var(--lens) * 0.6), #000 var(--lens));
+  -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), transparent calc(var(--lens) * 0.6), #000 var(--lens));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band {
+    transition: none;
+  }
+}

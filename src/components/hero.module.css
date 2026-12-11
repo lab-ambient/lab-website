@@ -1,0 +1,80 @@
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 640px;
+  max-height: 1100px;
+  overflow: hidden;
+}
+/* the header bar's room: the field keeps its dots off it */
+.barRoom {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 64px;
+  pointer-events: none;
+}
+.copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(48px, 9vh, 96px);
+  display: grid;
+  gap: 22px;
+  pointer-events: none;
+}
+.copy > * {
+  max-width: 560px;
+}
+.copy h1 {
+  text-shadow: 0 0 48px var(--bg), 0 0 24px var(--bg);
+}
+.copy .lede {
+  max-width: 440px;
+  text-shadow: 0 0 20px var(--bg), 0 0 10px var(--bg);
+}
+.ctas {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+
+/* the changing word: all of them stacked in one cell; the one leaving
+   blurs out upward, the next condenses in from below as the field pours */
+.words {
+  display: inline-grid;
+}
+.word {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.9s ease,
+    filter 0.9s ease,
+    transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.word[data-state="on"] {
+  transition-delay: 0.5s;
+}
+.word[data-state="off"] {
+  opacity: 0;
+  filter: blur(14px);
+  transform: translateY(-0.14em);
+}
+.word[data-state="next"] {
+  opacity: 0;
+  filter: blur(14px);
+  transform: translateY(0.14em);
+  transition: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    transition: none;
+  }
+}

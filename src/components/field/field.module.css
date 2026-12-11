@@ -1,0 +1,43 @@
+/* ══ Ambient field ══════════════════════════════════════════ */
+/* the ink is the theme's own: --fill-on if a section sets one, else --ink */
+.field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--fill-on, var(--ink));
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tuner {
+  position: fixed;
+  z-index: 50;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  grid-template-columns: auto 130px 36px;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.tuner select,
+.tuner input {
+  width: 100%;
+  accent-color: var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 12px;
+}
+.tuner output {
+  text-align: right;
+  color: var(--ink);
+}

@@ -1,0 +1,153 @@
+/* ── shared layout for the inner pages ── */
+.rows {
+  border-top: 1px solid var(--line);
+}
+.row {
+  display: grid;
+  gap: 14px;
+  padding: clamp(32px, 4vw, 48px) 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 900px) {
+  .row {
+    grid-template-columns: 220px 1fr 1fr;
+    gap: 32px;
+    align-items: baseline;
+  }
+}
+.row .num {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.row p {
+  color: var(--ink-2);
+}
+
+.split {
+  display: grid;
+  gap: 32px;
+}
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: 220px 1fr;
+  }
+}
+.split > :last-child {
+  max-width: 720px;
+}
+
+.statement {
+  font-weight: 500;
+  font-size: clamp(28px, 3.4vw, 44px);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.statement span {
+  color: var(--ink-3);
+}
+
+.trio {
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+@media (min-width: 900px) {
+  .trio {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.trio > * {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 32px 28px 36px;
+  background: var(--bg);
+}
+.trio p {
+  color: var(--ink-2);
+  font-size: 16px;
+}
+.trio a {
+  margin-top: 8px;
+  justify-self: start;
+}
+
+/* ── modules table (ORBIT) ── */
+.modules {
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+@media (min-width: 720px) {
+  .modules {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1080px) {
+  .modules {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.modules > div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 28px;
+  background: var(--bg);
+}
+.modules p {
+  color: var(--ink-2);
+  font-size: 16px;
+}
+.slots {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.note {
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+/* ── prose (posts) ── */
+.prose {
+  max-width: 680px;
+  font-size: 19px;
+  line-height: 1.65;
+  color: #2b2b2f;
+}
+.prose p + p,
+.prose h2 + p {
+  margin-top: 1.1em;
+}
+.prose h2 {
+  margin-top: 2.2em;
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.prose em {
+  font-style: italic;
+}
+.postMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.back {
+  display: inline-block;
+  margin-top: 72px;
+}
