@@ -5,8 +5,12 @@ The Lab Ambient website. Next.js (App Router), TypeScript, CSS Modules, no UI fr
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run build
+npm run build      # writes out/
 ```
+
+## Publishing
+
+The site is a static export (`out/`) on GitHub Pages. A push to `site-v1` runs `.github/workflows/pages.yml`, which lints, builds and deploys it at `/lab-website/`. To build it the same way here: `NEXT_PUBLIC_BASE_PATH=/lab-website npm run build`.
 
 ## Structure
 
