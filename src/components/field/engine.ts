@@ -46,7 +46,7 @@
    · Without WebGL 2 it falls back to plain, unfused dots. */
 
 import { FUSED, markSamples, poissonTile, sphereDensity } from "@/lib/fused-dots";
-import { nasMap, type DotMap } from "@/lib/nas-map";
+import { nasMap, pose, rounded, SCREEN, SPAN, type DotMap } from "@/lib/nas-map";
 import { BAND_MAP } from "@/lib/orbit-band";
 
 export const RAMPS = {
@@ -514,7 +514,7 @@ function bandLayout(W: number, H: number, scale: number): Layout {
 /* a darkness map drawn freely, the way an ink sketch is: the darks hold, soft
    at their edges; the lights open into bare paper in patches, and the outline
    breaks where they do */
-function sketch(map: Uint8Array, w: number, h: number) {
+function sketch(map: Uint8Array, w: number, h: number, blur = 0.45) {
   const r = Math.max(1, Math.round(w / 70));
   let soft = Float32Array.from(map, (v) => v / 255);
   for (let pass = 0; pass < 2; pass++)
@@ -533,7 +533,7 @@ function sketch(map: Uint8Array, w: number, h: number) {
     }
   const paper = tileNoise(w, h, w / 5, 23);
   return Uint8Array.from(map, (v, i) => {
-    const t = 0.55 * (v / 255) + 0.45 * soft[i];
+    const t = (1 - blur) * (v / 255) + blur * soft[i];
     return 255 * t * smooth(0.34, 0.8, paper(i % w, Math.floor(i / w)) + 0.75 * t);
   });
 }
@@ -549,27 +549,86 @@ function reader(map: Uint8Array, mw: number, mh: number) {
   };
 }
 
-/* nas: the AI NAS on its own, seen from a corner */
+/* nas: the AI NAS, a small base and a wide screen held out in front of it, its
+   edges left rough. The screen turns a little, as if to look at you. It shows air;
+   now and then it wakes, and the mark lights up from the middle of a dark screen */
 let NAS: DotMap | null = null;
 const nasSketch = () => {
   const m = nasMap();
-  return { ...m, data: sketch(m.data, m.w, m.h) };
+  return { ...m, data: sketch(m.data, m.w, m.h, 0.08) };
 };
+/* s: how long it shows air, how long it stays awake, how long each change takes */
+const SHOW = { air: 8, awake: 7, change: 1.8 };
 function nasLayout(W: number, H: number, scale: number): Layout {
   const m = (NAS ??= nasSketch());
   const ph = Math.min(H, (W * m.h) / m.w), pw = (ph * m.w) / m.h;
   const x0 = (W - pw) / 2, y0 = (H - ph) / 2;
-  const k = (ph / 400) * scale, c = ph / k / m.h;
+  const k = (ph / clamp(ph / 0.85, 400, 560)) * scale, c = ph / k / m.h;
   const raw = reader(m.data, m.w, m.h);
   const look = (x: number, y: number) => raw(x / c, y / c);
+
+  /* the screen's dots keep their place on the screen (0..1 room units from its middle),
+     in four sheets: what it shows asleep and awake, and its front and back edge. A
+     sheet's dots are moved out of the base's range, so x says which one a dot is on */
+  const U = (m.w * c) / SPAN, OFF = 4000;
+  const out = (a: number, b: number) => rounded(a, b, SCREEN.w, SCREEN.h, SCREEN.r);
+  const BEZEL = 0.05;
+  /* air: thick below, in slow waves */
+  const air = (a: number, b: number, t: number) => {
+    const x = a / SCREEN.w, y = b / SCREEN.h;
+    const wave = 0.16 * Math.sin(x * 4.4 + 0.6 + t * 0.4) + 0.08 * Math.sin(x * 8.5 - t * 0.3 + y * 2);
+    return 0.95 * smooth(0.95, -1.15, y + wave + 0.24 * x);
+  };
+  /* awake: the mark in light on a dark screen */
+  const MARK = 0.5, lit = sphereDensity(MARK, FUSED.light, 0);
+  const night = (a: number, b: number) => {
+    const r = Math.hypot(a, b);
+    return 0.96 * (1 - (r < MARK ? clamp(1.1 * lit(a, -b), 0, 1) : 0));
+  };
+  const pad = 0.08, w2 = SCREEN.w + pad, h2 = SCREEN.h + pad;
+  const sheet = (n: number, fn: (a: number, b: number) => number) =>
+    poissonTile((x, y) => fn(x / U - w2, y / U - h2), 2 * w2 * U, 2 * h2 * U, FUSED.minS, FUSED.maxS, FUSED.seed + n)
+      .map((q) => ({ ...q, x: q.x - w2 * U + n * OFF, y: q.y - h2 * U }));
+  const inner = (a: number, b: number) => out(a, b) < -BEZEL;
+  const edge = (a: number, b: number) => 0.5 * Math.exp(-((out(a, b) / 0.014) ** 2));
+  const pts = [
+    ...poissonTile(look, m.w * c, m.h * c, FUSED.minS, FUSED.maxS, FUSED.seed),
+    ...sheet(1, (a, b) => (inner(a, b) ? air(a, b, 0) : 0)),
+    ...sheet(2, (a, b) => (inner(a, b) ? night(a, b) : 0)),
+    ...sheet(3, edge),
+    ...sheet(4, edge),
+  ];
   return {
     k,
-    pts: poissonTile(look, m.w * c, m.h * c, FUSED.minS, FUSED.maxS, FUSED.seed),
-    frame: () => ({
-      place(x, y) { P.x = x0 + x * k; P.y = y0 + y * k; },
-      dens: look,
-      at: (sx, sy) => look((sx - x0) / k, (sy - y0) / k),
-    }),
+    pts,
+    frame(t) {
+      const at = pose(0.1 + 0.11 * Math.sin(t * 0.36), 0.31 + 0.03 * Math.sin(t * 0.27));
+      const covered = (sx: number, sy: number) => at.outside((sx - x0) / pw, (sy - y0) / ph);
+      const { air: a0, awake, change } = SHOW, now = mod(t, a0 + awake + 2 * change);
+      const waking = now < a0 + change + awake;
+      const step = clamp(waking ? (now - a0) / change : (now - a0 - change - awake) / change, 0, 1);
+      /* the new picture opens from the middle outward: 1 where it has arrived */
+      const arrived = (a: number, b: number) => smooth(0, 0.25, step * 1.55 - Math.hypot(a, b));
+      return {
+        place(x, y) {
+          const n = Math.round(x / OFF);
+          if (!n) { P.x = x0 + x * k; P.y = y0 + y * k; return; }
+          const [u, v] = at.onto((x - n * OFF) / U, y / U, n === 4 ? -SCREEN.t : SCREEN.t);
+          P.x = x0 + u * pw;
+          P.y = y0 + v * ph;
+        },
+        dens(x, y, sx, sy) {
+          const n = Math.round(x / OFF), a = (x - n * OFF) / U, b = y / U;
+          /* the base and the screen's back edge, where its face does not cover them */
+          if (!n) return look(x, y) * smooth(0.01, 0.05, covered(sx, sy));
+          if (n === 4) return edge(a, b) * smooth(0.02, 0.05, covered(sx, sy));
+          if (n === 3) return edge(a, b);
+          const on = (n === 2) === waking ? arrived(a, b) : 1 - arrived(a, b);
+          return on * (n === 1 ? air(a, b, t) : night(a, b));
+        },
+        at: (sx, sy) => (covered(sx, sy) < 0 ? 0.5 : look((sx - x0) / k, (sy - y0) / k)),
+      };
+    },
   };
 }
 
