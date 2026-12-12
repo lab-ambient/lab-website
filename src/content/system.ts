@@ -32,8 +32,8 @@ export const strands: Strand[] = [
   {
     id: "algorithms",
     title: "Algorithms",
-    line: "Intelligence small enough to live anywhere, and proven before it is trusted.",
-    nodes: [project("cohortplane"), project("ambit"), project("kerneloom")],
+    line: "Compress sensor models and check their inputs before deployment.",
+    nodes: [project("ambit"), project("kerneloom")],
   },
   {
     id: "agents",

@@ -35,6 +35,11 @@ export function ProjectCard({ p, full = false }: { p: Project; full?: boolean })
           {p.language} · {p.licence}
         </span>
         <span className={s.links}>
+          {full && p.evidence && (
+            <a href={p.evidence} target="_blank" rel="noreferrer">
+              Results ↗
+            </a>
+          )}
           {p.docs && (
             <a href={p.docs} target="_blank" rel="noreferrer">
               Docs ↗
@@ -52,7 +57,7 @@ export function ProjectCard({ p, full = false }: { p: Project; full?: boolean })
 export function ProjectGrid({ full = false }: { full?: boolean }) {
   return (
     <div className={full ? s.rows : s.grid}>
-      {projects.map((p) => (
+      {projects.filter((p) => full || p.featured).map((p) => (
         <ProjectCard key={p.slug} p={p} full={full} />
       ))}
     </div>

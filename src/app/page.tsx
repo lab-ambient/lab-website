@@ -99,8 +99,7 @@ export default function Home() {
               <span className="dim">For anyone to build on.</span>
             </h2>
             <p className="lede">
-              If intelligence is to be as common as air, anyone should be able to inspect it and build on it. Every project
-              publishes its code and its results, failures included.
+              Explore three experimental tools for personal health records, model compression and native inference.
             </p>
           </div>
           <ProjectGrid />

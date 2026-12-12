@@ -18,7 +18,7 @@ export default function Research() {
             <span className="dim">For anyone to build on.</span>
           </>
         }
-        lede="If intelligence is to be as common as air, anyone should be able to inspect it and build on it. Every project publishes its code and its results, failures included."
+        lede="Explore the tools, research prototypes and paper implementations. Results link to the experiments, comparisons and limitations."
       />
       <section className="wrap">
         <ProjectGrid full />

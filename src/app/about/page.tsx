@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 /* what there is today under each line of the system diagram */
 const WORK = {
-  algorithms: { text: "Toolkits for shrinking, packaging and checking models.", link: "Kerneloom, Ambit, Cohortplane", href: "/research#kerneloom" },
+  algorithms: { text: "Toolkits for shrinking, packaging and checking models.", link: "Kerneloom and Ambit", href: "/research#kerneloom" },
   agents: { text: "An agent that keeps a memory of long video and searches it to answer a question.", link: "Visual Agentic Memory", href: "/research#visual-agentic-memory" },
   apps: { text: "A workspace for your health records on your own server, and a planned app for ORBIT.", link: "Somafold", href: "/research#somafold" },
   hardware: { text: "ORBIT, a wearable you build from modules, expected in 2028, and an AI NAS we are planning for the home.", link: "Products", href: "/products" },

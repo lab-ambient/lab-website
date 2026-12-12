@@ -9,6 +9,8 @@ export type Project = {
   name: string;
   line: string;
   summary: string;
+  featured?: boolean;
+  evidence?: string;
   tags: string[];
   status: string;
   language: string;
@@ -24,9 +26,11 @@ export const projects: Project[] = [
     slug: "somafold",
     name: "Somafold",
     line: "Self-hosted personal health records with traceable, correctable observations.",
+    featured: true,
+    evidence: "https://github.com/lab-ambient/somafold/blob/main/docs/atomic-collection.md",
     summary:
-      "Sleep, activity, heart and self-reported records in one observation model, compared with your own history. Correct an observation and the original source is kept. It runs on your own server, with no Somafold account and no external AI provider.",
-    tags: ["Health records", "Self-hosted", "HealthKit · Health Connect", "Provenance"],
+      "Keep the source of each observation when correcting a health record. Across ten public recordings and four crash points, the queue recovered correctly in 40/40 cases, matching an equivalent SQLite transaction. Separate writes recovered in 20/40. Physical-device reliability remains unverified.",
+    tags: ["Health records", "Self-hosted", "Crash recovery", "Provenance"],
     status: "Experimental alpha",
     language: "Python",
     licence: "Apache-2.0",
@@ -39,8 +43,10 @@ export const projects: Project[] = [
     slug: "kerneloom",
     name: "Kerneloom",
     line: "Offline ONNX optimization for sensor models, judged against explicit budgets.",
+    featured: true,
+    evidence: "https://github.com/lab-ambient/kerneloom/tree/main/experiments/independent-mhealth",
     summary:
-      "Graph rewrites, low-rank compression, INT8 and mixed-precision quantization, tested against declared quality, size and latency budgets. A graph is exported only when one qualifies, and every candidate, failures included, goes into a reproducible report.",
+      "Search for smaller ONNX models within quality and latency limits. On independent MHEALTH data, one of four models met the quality target with a 31.26% size reduction. Two tied direct ONNX Runtime controls and one failed across all methods. Device results are pending.",
     tags: ["ONNX", "Quantization", "Compression", "Edge AI"],
     status: "Experimental alpha",
     language: "Python",
@@ -53,8 +59,10 @@ export const projects: Project[] = [
     slug: "ambit",
     name: "Ambit",
     line: "Package sensor-fusion models with checked contracts and run them natively.",
+    featured: true,
+    evidence: "https://github.com/lab-ambient/ambit/blob/main/docs/native-tensors.md",
     summary:
-      "A self-contained ONNX package with tensor schemas, declared input semantics, hashes and reference cases, run through C++, a C ABI, a CLI or a local HTTP API with no Python at inference. Missing sensor inputs are made explicit instead of silent.",
+      "Package ONNX models with input contracts and reference cases for C++. All 6,840 held-out outputs matched across three DSADS models. Median latency for typed inputs was 0.097–0.107 ms, comparable to 0.097–0.106 ms for direct ONNX Runtime with equivalent checks.",
     tags: ["ONNX Runtime", "Sensor fusion", "C++", "Packaging"],
     status: "Experimental alpha",
     language: "Python · C++",
@@ -67,10 +75,11 @@ export const projects: Project[] = [
     slug: "cohortplane",
     name: "Cohortplane",
     line: "Gate model use on current evaluation evidence across separate data nodes.",
+    evidence: "https://github.com/lab-ambient/cohortplane/blob/main/docs/cross-node-freshness.md",
     summary:
-      "Models are evaluated where the data lives, and the results record where they apply. When that evidence expires, is revoked or stops matching the data, governed predictions are blocked until it is revalidated.",
+      "Check evaluation evidence across simulated data nodes. Six runs blocked all 24 injected faults, matching on-demand checks. All six changes made after confirmation remained allowed during the validity window.",
     tags: ["Model governance", "Federated evaluation", "Deployment gates", "Audit"],
-    status: "Research software",
+    status: "Research prototype",
     language: "Python",
     licence: "Apache-2.0",
     repo: "https://github.com/lab-ambient/cohortplane",
