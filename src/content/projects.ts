@@ -47,7 +47,7 @@ export const projects: Project[] = [
     featured: true,
     evidence: "https://github.com/lab-ambient/kerneloom/tree/main/experiments/independent-mhealth",
     summary:
-      "Search for smaller ONNX models within quality and latency limits. On independent MHEALTH data, one of four models met the quality target with a 31.26% size reduction. Two tied direct ONNX Runtime controls and one failed across all methods. Device results are pending.",
+      "Search for smaller ONNX models within quality and latency limits. On independent MHEALTH data, one of four models met the quality target with a 31.26% size reduction. Two tied direct ONNX Runtime controls and one failed across all methods. On a Galaxy S24 family CPU cloud panel, none of the four met the combined quality, size and latency target.",
     tags: ["ONNX", "Quantization", "Compression", "Edge AI"],
     status: "Experimental alpha",
     language: "Python",
