@@ -53,6 +53,7 @@
   max-width: 460px;
 }
 .cardFoot {
+  flex-wrap: wrap;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -67,6 +68,7 @@
   font-size: 12px;
 }
 .links {
+  flex-wrap: wrap;
   display: flex;
   gap: 14px;
   white-space: nowrap;

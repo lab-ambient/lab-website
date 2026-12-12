@@ -40,9 +40,14 @@ export function ProjectCard({ p, full = false }: { p: Project; full?: boolean })
               Results ↗
             </a>
           )}
-          {p.docs && (
+          {p.paper && (
+            <a href={p.paper} target="_blank" rel="noreferrer">Paper ↗</a>
+          )}
+          {p.docs?.startsWith("/") ? (
+            <Link href={p.docs}>Website →</Link>
+          ) : p.docs && (
             <a href={p.docs} target="_blank" rel="noreferrer">
-              Docs ↗
+              Website ↗
             </a>
           )}
           <a href={p.repo} target="_blank" rel="noreferrer">

@@ -17,6 +17,7 @@ export type Project = {
   licence: string;
   repo: string;
   docs?: string;
+  paper?: string;
   demo?: string;
   kind: "toolkit" | "paper";
 };
@@ -97,6 +98,8 @@ export const projects: Project[] = [
     language: "Python",
     licence: "MIT",
     repo: "https://github.com/yiliu-li/Visual-Agentic-Memory",
+    docs: "/research/visual-agentic-memory/",
+    paper: "https://arxiv.org/abs/2605.16481",
     kind: "paper",
   },
 ];
