@@ -16,9 +16,8 @@ const all: Post[] = [
   {
     slug: "intelligence-like-air",
     title: "Intelligence, like air",
-    date: "2026-12-09",
+    date: "2026-12-11",
     summary: "Why a lab would want its best work to disappear.",
-    draft: true,
     body: (
       <>
         <p>

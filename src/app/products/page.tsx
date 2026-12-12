@@ -24,13 +24,13 @@ export default function Products() {
             <span className="dim">to personal intelligence.</span>
           </>
         }
-        lede="Intelligence needs a way to reach you and a place to live: ORBIT on your body, the AI NAS in your home. ORBIT is in design, the AI NAS is planned, and neither is for sale yet."
+        lede="Intelligence needs a way to reach you and a place to live: ORBIT on your body, the AI NAS in your home. ORBIT is expected to go on sale in 2028. The AI NAS is planned, with no date yet."
       />
 
       <section className="wrap">
         <div id="orbit" className={`halves ${p.product}`}>
           <div className={p.productCopy}>
-            <span className="tag">Concept</span>
+            <span className="tag">{orbit.release}</span>
             <h2 className="h2">
               {orbit.name}. <br />
               <span className="dim">{orbit.tagline}</span>

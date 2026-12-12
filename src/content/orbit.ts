@@ -4,7 +4,7 @@
 
    Do not claim here: a personal-AI or agent interface as a feature;
    recording as the headline; anything medical (ECG/AFib detection,
-   diagnosis); battery days or recording/GPS hours; price, launch date,
+   diagnosis); battery days or recording/GPS hours; price,
    pre-orders or a working prototype; user-swappable modules or a store
    network; "replaces your watch"; SOS or navigation without a phone. */
 
@@ -15,7 +15,9 @@ export const orbit = {
   /* the ORBIT site's own words (its hero) */
   tagline: "Intelligence, in a new form.",
   line: "A wearable you build from modules, around your own day.",
-  status: "Concept. In design, not yet validated with users or engineering.",
+  /* the lab's own target; the only date to give */
+  release: "Expected 2028",
+  status: "Expected to go on sale in 2028.",
   site,
   /* a way into the ORBIT site, each stop under the site's own heading */
   tour: [

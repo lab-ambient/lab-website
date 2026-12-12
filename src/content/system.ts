@@ -46,7 +46,7 @@ export const strands: Strand[] = [
     id: "apps",
     title: "Apps",
     /* Somafold is a self-hosted service with a web workspace, not a phone app;
-       the ORBIT app is part of the ORBIT concept */
+       the ORBIT app is part of ORBIT */
     line: "Where intelligence meets everyday life, and your data stays yours.",
     ask: "How did I sleep this week?",
     nodes: [{ name: `${orbit.name} app`, open: false, href: `${orbit.site}#app` }, project("somafold")],

@@ -66,7 +66,7 @@ export default function Home() {
                 <a href={orbit.site} target="_blank" rel="noreferrer" className="btn solid">
                   Visit the ORBIT site <span className="arrow">↗</span>
                 </a>
-                <span className="tag">{orbit.status.split(".")[0]}</span>
+                <span className="tag">{orbit.release}</span>
               </div>
             </div>
             <OrbitBand />
