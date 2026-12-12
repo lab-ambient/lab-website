@@ -36,3 +36,12 @@ export function OrbitBand({ tall = false }: { tall?: boolean }) {
     </div>
   );
 }
+
+/* the AI NAS, drawn the same way; a sketch, so there is no render to show */
+export function NasBox({ tall = false }: { tall?: boolean }) {
+  return (
+    <div className={`${s.band} ${tall ? s.tall : ""}`}>
+      <AmbientField shape="nas" grain={11} reach={38} label="A sketch of the AI NAS in fused dots: a plain box with rounded corners" />
+    </div>
+  );
+}

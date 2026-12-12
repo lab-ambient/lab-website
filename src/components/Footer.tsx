@@ -19,7 +19,8 @@ export function Footer() {
           <div>
             <p className="eyebrow">Work</p>
             <Link href="/research">Research &amp; Insights</Link>
-            <Link href="/products">ORBIT</Link>
+            <Link href="/products#orbit">ORBIT</Link>
+            <Link href="/products#ai-nas">AI NAS</Link>
           </div>
           <div>
             <p className="eyebrow">Elsewhere</p>

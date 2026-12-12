@@ -1,45 +1,60 @@
 import type { Metadata } from "next";
-import { OrbitBand } from "@/components/Orbit";
+import { NasBox, OrbitBand } from "@/components/Orbit";
 import { OutLinks, PageHead } from "@/components/sections";
 import { orbit } from "@/content/orbit";
+import { nas } from "@/content/system";
 import p from "../pages.module.css";
 
 export const metadata: Metadata = {
-  title: "ORBIT",
-  description: orbit.line,
+  title: "Products",
+  description: "The physical interface to personal intelligence: ORBIT, a wearable you build from modules, and an AI NAS that runs a large model at home. Both are still ahead of us.",
 };
 
-/* ORBIT lives on its own site: this page is the way in, not a second copy of it */
+/* ORBIT lives on its own site, so its half of this page is the way in, not a
+   second copy of it. The AI NAS has no site yet: what we can say is here. */
 export default function Products() {
   return (
     <>
       <PageHead
-        eyebrow="Products · ORBIT"
+        eyebrow="Products"
         title={
           <>
-            ORBIT.
+            The physical interface
             <br />
-            <span className="dim">{orbit.tagline}</span>
+            <span className="dim">to personal intelligence.</span>
           </>
         }
-        lede={orbit.line}
+        lede="Intelligence needs a way to reach you and a place to live: ORBIT on your body, the AI NAS in your home. ORBIT is in design, the AI NAS is planned, and neither is for sale yet."
       />
 
       <section className="wrap">
-        <OrbitBand tall />
-        <div className={p.split} style={{ marginTop: 48 }}>
-          <span className="tag" style={{ justifySelf: "start" }}>
-            Concept
-          </span>
-          <div>
-            <p className="lede">ORBIT is the lab’s first hardware, and it has a site of its own. That is where to build a band, see what each module senses and follow the project.</p>
+        <div id="orbit" className={`halves ${p.product}`}>
+          <div className={p.productCopy}>
+            <span className="tag">Concept</span>
+            <h2 className="h2">
+              {orbit.name}. <br />
+              <span className="dim">{orbit.tagline}</span>
+            </h2>
+            <p className="lede">{orbit.line} It has a site of its own, where you can build a band and see what each module senses.</p>
             <p className={p.note}>{orbit.status}</p>
-            <div style={{ marginTop: 32 }}>
-              <a href={orbit.site} target="_blank" rel="noreferrer" className="btn solid">
-                Visit the ORBIT site <span className="arrow">↗</span>
-              </a>
-            </div>
+            <a href={orbit.site} target="_blank" rel="noreferrer" className="btn solid">
+              Visit the ORBIT site <span className="arrow">↗</span>
+            </a>
           </div>
+          <OrbitBand tall />
+        </div>
+
+        <div id="ai-nas" className={`halves ${p.product} ${p.flip}`}>
+          <div className={p.productCopy}>
+            <span className="tag">Planned</span>
+            <h2 className="h2">
+              {nas.name}. <br />
+              <span className="dim">{nas.tagline}</span>
+            </h2>
+            <p className="lede">{nas.line}</p>
+            <p className={p.note}>{nas.status} The drawing is a sketch, not the design.</p>
+          </div>
+          <NasBox tall />
         </div>
       </section>
 

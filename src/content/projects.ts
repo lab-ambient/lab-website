@@ -1,8 +1,11 @@
 /* Open-source projects. Copy follows each project's README; keep it
    that way. Status lines are the READMEs' own words. */
 
+import type { ArtName } from "@/lib/art";
+
 export type Project = {
-  slug: string;
+  /* also the name of its picture, in src/lib/art.ts */
+  slug: ArtName;
   name: string;
   line: string;
   summary: string;

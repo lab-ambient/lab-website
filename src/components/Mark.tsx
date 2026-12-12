@@ -97,12 +97,16 @@ export function Mark({ size = 28, id = "mark", className, title }: { size?: numb
       if (!spin) wake();
     };
     const leave = () => { aim = null; if (!spin) wake(); };
+    /* something else on the page can point the light: an angle, or null to let go */
+    const light = (e: Event) => { aim = (e as CustomEvent<number | null>).detail; if (!spin) wake(); };
+    svg.addEventListener("mark:light", light);
     host.addEventListener("click", click);
     host.addEventListener("pointermove", move);
     host.addEventListener("pointerleave", leave);
     return () => {
       clearTimeout(timer);
       cancelAnimationFrame(raf);
+      svg.removeEventListener("mark:light", light);
       host.removeEventListener("click", click);
       host.removeEventListener("pointermove", move);
       host.removeEventListener("pointerleave", leave);

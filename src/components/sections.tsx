@@ -4,25 +4,32 @@ import { projects, type Project } from "@/content/projects";
 import { posts, formatDate } from "@/content/posts";
 import { likes, site } from "@/content/site";
 import { AmbientField } from "./field/AmbientField";
+import { DotArt } from "./DotArt";
 import s from "./sections.module.css";
 
 export function ProjectCard({ p, full = false }: { p: Project; full?: boolean }) {
   return (
-    <article className={s.card}>
+    <article className={`${s.card} ${full ? s.full : ""}`} id={full ? p.slug : undefined}>
+      <div className={s.art}>
+        <DotArt name={p.slug} g={0.55} />
+      </div>
       <div className={s.cardTop}>
-        <span className="eyebrow">{p.kind === "paper" ? "Paper" : "Toolkit"}</span>
+        <h3 className={full ? "h2" : "h3"}>{p.name}</h3>
         <span className={s.status}>{p.status}</span>
       </div>
-      <h3 className="h3">{p.name}</h3>
       <p className={s.line}>{p.line}</p>
-      {full && <p className={s.summary}>{p.summary}</p>}
-      <div className={s.tags}>
-        {p.tags.map((t) => (
-          <span key={t} className="tag">
-            {t}
-          </span>
-        ))}
-      </div>
+      {full && (
+        <>
+          <p className={s.summary}>{p.summary}</p>
+          <div className={s.tags}>
+            {p.tags.map((t) => (
+              <span key={t} className="tag">
+                {t}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
       <div className={s.cardFoot}>
         <span className={s.meta}>
           {p.language} · {p.licence}
@@ -44,16 +51,10 @@ export function ProjectCard({ p, full = false }: { p: Project; full?: boolean })
 
 export function ProjectGrid({ full = false }: { full?: boolean }) {
   return (
-    <div className={s.grid}>
+    <div className={full ? s.rows : s.grid}>
       {projects.map((p) => (
         <ProjectCard key={p.slug} p={p} full={full} />
       ))}
-      <a className={`${s.card} ${s.more}`} href={site.github} target="_blank" rel="noreferrer">
-        <span className="eyebrow">Everything else</span>
-        <span className="h3">
-          github.com/lab-ambient <span aria-hidden="true">↗</span>
-        </span>
-      </a>
     </div>
   );
 }
@@ -106,7 +107,7 @@ export function OutLinks({ items }: { items: readonly { label: string; title: st
 /* the manifesto and the call to action, over a field of ripples */
 export function ClosingCall() {
   return (
-    <section className={`wrap ${s.closing}`}>
+    <section className={s.closing}>
       <div className={s.call}>
         <AmbientField shape="ripple" grain={11} reach={38} label="Rings of fused dots spreading slowly outward" />
         <div className={s.callCopy}>

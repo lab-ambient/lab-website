@@ -15,10 +15,10 @@ export default function Research() {
           <>
             Open-source research.
             <br />
-            <span className="dim">Code and results, all public.</span>
+            <span className="dim">For anyone to build on.</span>
           </>
         }
-        lede="Toolkits and papers from the lab. Each project says what it is for, what it does not do yet, and shows its results, failures included."
+        lede="If intelligence is to be as common as air, anyone should be able to inspect it and build on it. Every project publishes its code and its results, failures included."
       />
       <section className="wrap">
         <ProjectGrid full />

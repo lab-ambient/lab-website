@@ -31,7 +31,8 @@
    · Shapes: air (clouds drifting past), stream (a current that
      meanders through: water), orbit (a tilted ring with a moon going
      round it: gravity), ripple (rings filling the block) and sphere
-     (the mark). A morph pours one shape into the next.
+     (the mark); band and nas, the hardware.
+     A morph pours one shape into the next.
    · The wake opens the liquid. Where the hand passes, the dots shrink
      away and the glyphs show in the gap; as the wake cools the dots
      grow back and fuse shut. Dots are Ambient, glyphs are Lab. The
@@ -45,6 +46,7 @@
    · Without WebGL 2 it falls back to plain, unfused dots. */
 
 import { FUSED, markSamples, poissonTile, sphereDensity } from "@/lib/fused-dots";
+import { nasMap, type DotMap } from "@/lib/nas-map";
 import { BAND_MAP } from "@/lib/orbit-band";
 
 export const RAMPS = {
@@ -56,7 +58,7 @@ export const RAMPS = {
 } as const;
 
 export type RampName = keyof typeof RAMPS;
-export const SHAPES = ["air", "stream", "orbit", "ripple", "sphere", "band"] as const;
+export const SHAPES = ["air", "stream", "orbit", "ripple", "sphere", "band", "nas"] as const;
 export type ShapeName = (typeof SHAPES)[number];
 
 export interface FieldKnobs {
@@ -74,6 +76,8 @@ export interface FieldKnobs {
   drift: number;
   /** the shape's scale, 1 = default */
   scale: number;
+  /** thin the dots out toward the bottom edge instead of cutting them there */
+  melt: boolean;
 }
 
 export const DEFAULT_KNOBS: FieldKnobs = {
@@ -85,6 +89,7 @@ export const DEFAULT_KNOBS: FieldKnobs = {
   pull: 35,
   drift: 1,
   scale: 1,
+  melt: false,
 };
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -345,34 +350,44 @@ function rippleLayout(W: number, H: number): Layout {
   };
 }
 
-/* air: clouds of dots, fused where thick, drifting slowly past */
+/* air: thin veils of fine dots, long in the wind, barely touching even where
+   they are thickest; they drift past and rise and fall as they go */
 function airLayout(W: number, H: number, scale: number): Layout {
   const wide = W >= 900;
-  const k = unit(W, H) * scale;
+  const k = unit(W, H) * 0.72 * scale;
   const m = FUSED.maxS * 3; /* wrap well off screen */
   const Tw = W / k + 2 * m, Th = H / k + 2 * m;
-  const noise = tileNoise(Tw, Th, 64, 7);
-  /* mostly thin air: a third of the sky holds dots, a few per cent of it is thick enough to fuse */
-  const base = (x: number, y: number) => clamp((noise(x, y) - 0.52) / 0.32, 0, 1) ** 1.6;
+  const LONG = 3; /* how much longer the veils are than they are deep */
+  const noise = tileNoise(Tw, Th * LONG, 120, 7);
+  const turn = (2 * Math.PI) / Tw;
+  const base = (x: number, y: number) => {
+    const bent = mod(y + 11 * Math.sin(turn * 2 * x) + 5 * Math.sin(turn * 5 * x + 1), Th);
+    return 0.5 * smooth(0.36, 0.82, noise(x, bent * LONG)) ** 1.1;
+  };
   const pts = poissonTile(base, Tw, Th, FUSED.minS, FUSED.maxS, FUSED.seed);
   const vx = -1.6, vy = -0.45;
-  /* thick on the open side, thinning toward the copy */
-  const side = (sx: number) => (wide ? 0.15 + 0.85 * smooth(W * 0.28, W * 0.62, sx) : 1);
+  /* thick on the open side, thinning toward the copy and up into the sky */
+  const side = (sx: number, sy: number) =>
+    (wide ? 0.15 + 0.85 * smooth(W * 0.28, W * 0.62, sx) : 1) * (0.1 + 0.9 * smooth(H * 0.06, H * 0.34, sy));
   return {
     k,
     pts,
     frame(t) {
       const ox = t * vx, oy = t * vy;
       return {
-        place(x, y) { P.x = (mod(x + ox, Tw) - m) * k; P.y = (mod(y + oy, Th) - m) * k; },
-        dens: (x, y, sx) => base(x, y) * side(sx),
-        at: (sx, sy) => base(mod(sx / k + m - ox, Tw), mod(sy / k + m - oy, Th)) * side(sx),
+        place(x, y) {
+          P.x = (mod(x + ox, Tw) - m) * k;
+          P.y = (mod(y + oy, Th) - m + 3.2 * Math.sin(t * 0.42 + x * turn * 3)) * k;
+        },
+        /* a breath passing through, slower than the drift */
+        dens: (x, y, sx, sy) => base(x, y) * side(sx, sy) * (0.86 + 0.14 * Math.sin(t * 0.5 + turn * 2 * x + y * 0.02)),
+        at: (sx, sy) => base(mod(sx / k + m - ox, Tw), mod(sy / k + m - oy, Th)) * side(sx, sy),
       };
     },
   };
 }
 
-/* orbit: a tilted ring, thicker on the near side, a moon of fused dots going round */
+/* orbit: an even, tilted ring, only a little fuller on the near side, a moon of fused dots going round */
 function orbitLayout(W: number, H: number, scale: number): Layout {
   const wide = W >= 900;
   const k = unit(W, H) * scale;
@@ -386,10 +401,10 @@ function orbitLayout(W: number, H: number, scale: number): Layout {
     const dist = Math.hypot(u - A * Math.cos(phi), v - B * Math.sin(phi));
     /* +1 at the bottom, the side nearest the eye */
     const near = Math.sin(phi);
-    const w = 10 * (1 + 0.45 * near);
+    const w = 10 * (1 + 0.1 * near);
     R.phi = phi;
     R.core = Math.exp(-((dist / w) ** 2));
-    return Math.min(1, (0.5 + 0.5 * near) * R.core + 0.13 * Math.exp(-((dist / (w * 3.2)) ** 2)));
+    return Math.min(1, (0.62 + 0.05 * near) * R.core + 0.13 * Math.exp(-((dist / (w * 3.2)) ** 2)));
   };
   const hx = A + 60, hy = A * sT + B + 60;
   const pts = poissonTile((x, y) => ring(x - hx, y - hy), 2 * hx, 2 * hy, FUSED.minS, FUSED.maxS, FUSED.seed).map(
@@ -409,7 +424,7 @@ function orbitLayout(W: number, H: number, scale: number): Layout {
           da -= 2 * Math.PI * Math.round(da / (2 * Math.PI));
           /* a short head, a long tail */
           const hl = Math.exp(-((da / (da > 0 ? 0.3 : 1.1)) ** 2));
-          return Math.min(1, b + 0.7 * hl * R.core);
+          return Math.min(1, b + 0.24 * hl * R.core);
         },
         at(sx, sy) {
           const X = (sx - cx) / k, Y = (sy - cy) / k;
@@ -463,7 +478,7 @@ function streamLayout(W: number, H: number, scale: number): Layout {
    the render sits in its block (centred, 86% of the height, at most 90%
    of the width), so the two can be swapped under the pointer. */
 let BAND: Uint8Array | null = null;
-const bandMap = () => (BAND ??= Uint8Array.from(atob(BAND_MAP.data), (c) => c.charCodeAt(0)));
+const bandMap = () => (BAND ??= sketch(Uint8Array.from(atob(BAND_MAP.data), (c) => c.charCodeAt(0)), BAND_MAP.w, BAND_MAP.h));
 export const BAND_FIT = { h: 0.86, w: 0.9 };
 function bandLayout(W: number, H: number, scale: number): Layout {
   const map = bandMap(), mw = BAND_MAP.w, mh = BAND_MAP.h;
@@ -474,14 +489,8 @@ function bandLayout(W: number, H: number, scale: number): Layout {
   const c = ph / k / mh; /* units per map cell */
   const pad = FUSED.maxS * 2;
   /* the map at (x, y) in units, bilinear, 0..1 */
-  const look = (x: number, y: number) => {
-    const u = (x - pad) / c, v = (y - pad) / c;
-    if (u < 0 || v < 0 || u > mw - 1 || v > mh - 1) return 0;
-    const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
-    const i1 = Math.min(i + 1, mw - 1), j1 = Math.min(j + 1, mh - 1);
-    const a = map[j * mw + i], b = map[j * mw + i1], d = map[j1 * mw + i], e = map[j1 * mw + i1];
-    return (a + (b - a) * fu + (d - a) * fv + (a - b - d + e) * fu * fv) / 255;
-  };
+  const raw = reader(map, mw, mh);
+  const look = (x: number, y: number) => raw((x - pad) / c, (y - pad) / c);
   const Tw = mw * c + 2 * pad, Th = mh * c + 2 * pad;
   const pts = poissonTile(look, Tw, Th, FUSED.minS, FUSED.maxS, FUSED.seed);
   return {
@@ -502,9 +511,72 @@ function bandLayout(W: number, H: number, scale: number): Layout {
   };
 }
 
+/* a darkness map drawn freely, the way an ink sketch is: the darks hold, soft
+   at their edges; the lights open into bare paper in patches, and the outline
+   breaks where they do */
+function sketch(map: Uint8Array, w: number, h: number) {
+  const r = Math.max(1, Math.round(w / 70));
+  let soft = Float32Array.from(map, (v) => v / 255);
+  for (let pass = 0; pass < 2; pass++)
+    for (const [dx, dy] of [[1, 0], [0, 1]]) {
+      const out = new Float32Array(w * h);
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          let sum = 0;
+          for (let i = -r; i <= r; i++) {
+            const X = x + dx * i, Y = y + dy * i;
+            if (X >= 0 && Y >= 0 && X < w && Y < h) sum += soft[Y * w + X];
+          }
+          out[y * w + x] = sum / (2 * r + 1);
+        }
+      soft = out;
+    }
+  const paper = tileNoise(w, h, w / 5, 23);
+  return Uint8Array.from(map, (v, i) => {
+    const t = 0.55 * (v / 255) + 0.45 * soft[i];
+    return 255 * t * smooth(0.34, 0.8, paper(i % w, Math.floor(i / w)) + 0.75 * t);
+  });
+}
+
+/* a darkness map read at (x, y) map cells, bilinear, 0..1 */
+function reader(map: Uint8Array, mw: number, mh: number) {
+  return (u: number, v: number) => {
+    if (u < 0 || v < 0 || u > mw - 1 || v > mh - 1) return 0;
+    const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
+    const i1 = Math.min(i + 1, mw - 1), j1 = Math.min(j + 1, mh - 1);
+    const a = map[j * mw + i], b = map[j * mw + i1], d = map[j1 * mw + i], e = map[j1 * mw + i1];
+    return (a + (b - a) * fu + (d - a) * fv + (a - b - d + e) * fu * fv) / 255;
+  };
+}
+
+/* nas: the AI NAS on its own, seen from a corner */
+let NAS: DotMap | null = null;
+const nasSketch = () => {
+  const m = nasMap();
+  return { ...m, data: sketch(m.data, m.w, m.h) };
+};
+function nasLayout(W: number, H: number, scale: number): Layout {
+  const m = (NAS ??= nasSketch());
+  const ph = Math.min(H, (W * m.h) / m.w), pw = (ph * m.w) / m.h;
+  const x0 = (W - pw) / 2, y0 = (H - ph) / 2;
+  const k = (ph / 400) * scale, c = ph / k / m.h;
+  const raw = reader(m.data, m.w, m.h);
+  const look = (x: number, y: number) => raw(x / c, y / c);
+  return {
+    k,
+    pts: poissonTile(look, m.w * c, m.h * c, FUSED.minS, FUSED.maxS, FUSED.seed),
+    frame: () => ({
+      place(x, y) { P.x = x0 + x * k; P.y = y0 + y * k; },
+      dens: look,
+      at: (sx, sy) => look((sx - x0) / k, (sy - y0) / k),
+    }),
+  };
+}
+
 function makeLayout(shape: ShapeName, W: number, H: number, scale: number): Layout {
   switch (shape) {
     case "band": return bandLayout(W, H, scale);
+    case "nas": return nasLayout(W, H, scale);
     case "sphere": return sphereLayout(W, H, scale);
     case "ripple": return rippleLayout(W, H);
     case "orbit": return orbitLayout(W, H, scale);
@@ -654,6 +726,8 @@ export function createField(root: HTMLElement, host: HTMLElement, opts: Partial<
     return m;
   };
 
+  const melt = (y: number) => (knobs.melt ? smooth(s.H, s.H * 0.66, y) : 1);
+
   const layerFor = (shape: ShapeName) => {
     let L = cache.get(shape);
     if (!L) {
@@ -726,7 +800,7 @@ export function createField(root: HTMLElement, host: HTMLElement, opts: Partial<
     const y = P.y + a * Math.cos(s.time * 0.67 + ph * 1.7);
     const edge = 12 * L.lay.k;
     if (x < -edge || y < -edge || x > s.W + edge || y > s.H + edge) return false;
-    const d = fr.dens(L.mx[i], L.my[i], x, y) * clear(x, y) * fade;
+    const d = fr.dens(L.mx[i], L.my[i], x, y) * clear(x, y) * melt(y) * fade;
     Q.x = x;
     Q.y = y;
     Q.d = d;

@@ -158,7 +158,8 @@
 .footNav a:hover {
   color: var(--ink);
 }
-.legal {
+/* two classes, so .wrap's own margin does not win */
+.footer .legal {
   margin-top: 56px;
   display: flex;
   justify-content: space-between;

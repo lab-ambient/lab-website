@@ -14,11 +14,11 @@ export default function Join() {
       <PageHead
         eyebrow="Join us"
         title="Work with us."
-        lede="We are a small lab working on research, open source and ORBIT. If you want intelligence to feel less like an app and more like the air, we would like to hear from you."
+        lede="We are a small lab working on the whole path to ambient intelligence, from algorithms to hardware. If you want intelligence to feel less like an app and more like the air, we would like to hear from you."
       />
 
       <section className="wrap" style={{ paddingBottom: "clamp(80px, 10vw, 140px)" }}>
-        <div className={p.trio}>
+        <div className={p.four}>
           <div>
             <h2 className="h3">Contribute</h2>
             <p>Every project is open. Read the results, run the experiments, open an issue or a pull request.</p>
@@ -31,19 +31,22 @@ export default function Join() {
             <p>On-device models, memory, evidence-gated deployment, health data that stays with its owner.</p>
           </div>
           <div>
-            <h2 className="h3">Build ORBIT</h2>
-            <p>Hardware, firmware and interaction design for a band with no screen.</p>
+            <h2 className="h3">Build hardware</h2>
+            <p>Give personal intelligence a physical interface: hardware, firmware and interaction design for ORBIT and the AI NAS.</p>
+          </div>
+          <div>
+            <h2 className="h3">Say hello</h2>
+            <p>
+              {site.email ? (
+                <>
+                  Write to <a href={`mailto:${site.email}`}>{site.email}</a>.
+                </>
+              ) : (
+                <>We have no open roles listed yet. Reach us through GitHub for now.</>
+              )}
+            </p>
           </div>
         </div>
-        <p className={p.note}>
-          {site.email ? (
-            <>
-              Write to <a href={`mailto:${site.email}`}>{site.email}</a>.
-            </>
-          ) : (
-            <>We have no open roles listed yet. Reach us through GitHub for now.</>
-          )}
-        </p>
       </section>
 
       <ClosingCall />

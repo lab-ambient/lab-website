@@ -1,19 +1,16 @@
-/* ── project cards ── */
+/* ── projects: a picture each, then the words; no boxes ── */
 .grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  overflow: hidden;
+  gap: 56px var(--gap);
 }
-@media (min-width: 720px) {
+/* every card the same size */
+@media (min-width: 620px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
-@media (min-width: 1080px) {
+@media (min-width: 960px) {
   .grid {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -21,50 +18,48 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 28px;
-  background: var(--bg);
-  min-height: 300px;
-  transition: background 0.25s;
+  gap: 10px;
 }
-.card:hover {
+.art {
+  border-radius: 16px;
   background: var(--bg-2);
+  margin-bottom: 10px;
+  padding: 6%;
+  transition: background 0.3s;
+}
+.art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.card:hover .art {
+  background: var(--bg-3);
 }
 .cardTop {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
   gap: 12px;
 }
 .status {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-3);
+  white-space: nowrap;
 }
 .line {
   color: var(--ink-2);
   font-size: 16px;
   line-height: 1.45;
-}
-.summary {
-  color: var(--ink-3);
-  font-size: 15px;
-  line-height: 1.55;
-}
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: auto;
-  padding-top: 8px;
+  max-width: 460px;
 }
 .cardFoot {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 14px;
 }
 .meta {
   color: var(--ink-3);
@@ -74,6 +69,7 @@
 .links {
   display: flex;
   gap: 14px;
+  white-space: nowrap;
 }
 .links a {
   color: var(--ink-2);
@@ -82,12 +78,49 @@
 .links a:hover {
   color: var(--ink);
 }
-.more {
-  justify-content: space-between;
-  color: var(--ink-2);
+
+/* the research page: one project to a row, picture left, words from the middle */
+.rows {
+  display: grid;
+  gap: clamp(64px, 7vw, 104px);
 }
-.more:hover {
+.full {
+  gap: 14px;
+  scroll-margin-top: 96px;
+}
+.full .line {
   color: var(--ink);
+  font-size: 19px;
+  max-width: none;
+}
+.summary {
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 0;
+}
+@media (min-width: 900px) {
+  .full {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: max-content;
+    column-gap: var(--gap);
+    align-content: center;
+  }
+  .full > * {
+    grid-column: 2;
+  }
+  .full .art {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    margin: 0;
+    align-self: start;
+  }
 }
 
 /* ── insights ── */
@@ -105,9 +138,10 @@
 }
 @media (min-width: 900px) {
   .post {
-    grid-template-columns: 220px 1fr 1fr 24px;
+    /* a quarter, a quarter, a half */
+    grid-template-columns: repeat(4, 1fr);
     align-items: baseline;
-    gap: 24px;
+    gap: var(--gap);
   }
 }
 .post:hover {
@@ -132,8 +166,23 @@
   font-size: 16px;
 }
 .postArrow {
+  display: none;
   color: var(--ink-3);
-  justify-self: end;
+}
+@media (min-width: 900px) {
+  .post {
+    position: relative;
+  }
+  .postSum {
+    grid-column: 3 / -1;
+    padding-right: 48px;
+  }
+  .postArrow {
+    display: block;
+    position: absolute;
+    right: 0;
+    top: 26px;
+  }
 }
 .empty {
   color: var(--ink-3);
@@ -141,23 +190,21 @@
   border-top: 1px solid var(--line);
 }
 
-/* ── closing call ── */
-.closing {
-  padding-bottom: clamp(80px, 10vw, 140px);
-}
+/* ── closing call: edge to edge, the rings fading into the page above and the footer below ── */
 .call {
   position: relative;
-  height: clamp(480px, 62vw, 620px);
-  border-radius: 20px;
-  background: var(--bg-2);
-  box-shadow: inset 0 0 0 1px var(--line);
+  height: clamp(520px, 56vw, 760px);
   overflow: hidden;
   /* the field sits back behind the headline, and clears around it */
   --fill-on: #c4c4be;
 }
 .call > div:first-child {
-  mask-image: radial-gradient(ellipse 48% 42% at 50% 50%, transparent 45%, #000 100%);
-  -webkit-mask-image: radial-gradient(ellipse 48% 42% at 50% 50%, transparent 45%, #000 100%);
+  --fade: linear-gradient(transparent, #000 26%, #000 70%, transparent);
+  --hole: radial-gradient(ellipse 40% 36% at 50% 50%, transparent 45%, #000 100%);
+  -webkit-mask: var(--fade), var(--hole);
+  mask: var(--fade), var(--hole);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 .callCopy {
   position: absolute;

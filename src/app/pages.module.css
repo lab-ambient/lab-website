@@ -10,31 +10,22 @@
 }
 @media (min-width: 900px) {
   .row {
-    grid-template-columns: 220px 1fr 1fr;
-    gap: 32px;
-    align-items: baseline;
+    /* a quarter, a quarter, a half */
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--gap);
+    align-items: center;
+  }
+  .row p {
+    grid-column: 3 / -1;
   }
 }
-.row .num {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--ink-3);
+.glyph {
+  width: 104px;
+  height: 104px;
+  margin-left: -8px;
 }
 .row p {
   color: var(--ink-2);
-}
-
-.split {
-  display: grid;
-  gap: 32px;
-}
-@media (min-width: 900px) {
-  .split {
-    grid-template-columns: 220px 1fr;
-  }
-}
-.split > :last-child {
-  max-width: 720px;
 }
 
 .statement {
@@ -47,73 +38,60 @@
   color: var(--ink-3);
 }
 
-.trio {
+/* what we do: four kinds of work on the quarter lines */
+.four {
   display: grid;
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  overflow: hidden;
-}
-@media (min-width: 900px) {
-  .trio {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-.trio > * {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  padding: 32px 28px 36px;
-  background: var(--bg);
-}
-.trio p {
-  color: var(--ink-2);
-  font-size: 16px;
-}
-.trio a {
-  margin-top: 8px;
-  justify-self: start;
-}
-
-/* ── modules table (ORBIT) ── */
-.modules {
-  display: grid;
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  overflow: hidden;
+  gap: 40px var(--gap);
 }
 @media (min-width: 720px) {
-  .modules {
+  .four {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 @media (min-width: 1080px) {
-  .modules {
-    grid-template-columns: repeat(3, 1fr);
+  .four {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
-.modules > div {
+.four > * {
   display: grid;
   align-content: start;
-  gap: 8px;
-  padding: 28px;
-  background: var(--bg);
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ink);
 }
-.modules p {
+.four p {
   color: var(--ink-2);
   font-size: 16px;
 }
-.slots {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--ink-3);
+.four .why {
+  color: var(--ink);
+}
+.four a {
+  justify-self: start;
+}
+
+/* a product: picture one side, words the other */
+.product {
+  align-items: center;
+  scroll-margin-top: 80px;
+}
+.product + .product {
+  margin-top: clamp(56px, 6vw, 96px);
+}
+.productCopy {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+@media (min-width: 900px) {
+  .flip .productCopy {
+    grid-column: 2;
+    grid-row: 1;
+  }
 }
 
 .note {
-  margin-top: 24px;
   font-size: 14px;
   color: var(--ink-3);
 }

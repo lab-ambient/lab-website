@@ -65,6 +65,7 @@ export function Hero() {
       <div className={s.barRoom} data-field-avoid aria-hidden="true" />
       <AmbientField
         hero
+        melt
         shape={likes[0].shape}
         onReady={ready}
         label="Fused ink dots pouring from shape to shape: drifting clouds, a stream, an orbit with a moon going round it. The pointer opens a trail of characters through them."

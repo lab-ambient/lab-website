@@ -3,7 +3,7 @@ export const site = {
   wordmark: "lab ambient",
   tagline: "Intelligence, like air.",
   description:
-    "Lab Ambient is building superintelligence that disappears into everyday life, as ordinary as air, water and gravity. Open-source research, and ORBIT: a wearable you build from modules.",
+    "Lab Ambient is building superintelligence that disappears into everyday life, as ordinary as air, water and gravity. From algorithms and agents to apps and hardware, built in the open.",
   github: "https://github.com/lab-ambient",
   /* TODO: add the lab's contact address. Until then the site points to GitHub. */
   email: null as string | null,

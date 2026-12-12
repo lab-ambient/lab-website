@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DotArt } from "@/components/DotArt";
 import { ClosingCall, PageHead } from "@/components/sections";
+import { strands } from "@/content/system";
 import { pillars } from "@/content/vision";
 import p from "../pages.module.css";
 
 export const metadata: Metadata = {
   title: "About",
   description: "Lab Ambient is building superintelligence that disappears into everyday life.",
+};
+
+/* what there is today under each line of the system diagram */
+const WORK = {
+  algorithms: { text: "Toolkits for shrinking, packaging and checking models.", link: "Kerneloom, Ambit, Cohortplane", href: "/research#kerneloom" },
+  agents: { text: "An agent that keeps a memory of long video and searches it to answer a question.", link: "Visual Agentic Memory", href: "/research#visual-agentic-memory" },
+  apps: { text: "A workspace for your health records on your own server, and a planned app for ORBIT.", link: "Somafold", href: "/research#somafold" },
+  hardware: { text: "ORBIT, a concept for a wearable you build from modules, and an AI NAS we are planning for the home.", link: "Products", href: "/products" },
 };
 
 export default function About() {
@@ -25,7 +35,7 @@ export default function About() {
       />
 
       <section className="wrap">
-        <div className={p.split}>
+        <div className="halves">
           <p className="eyebrow">The name</p>
           <p className={p.statement}>
             Lab comes first on purpose. <span>The lab is the focused work; ambient is what it becomes: everywhere, and unnoticed.</span>
@@ -36,9 +46,9 @@ export default function About() {
       <section className="section">
         <div className="wrap">
           <div className={p.rows}>
-            {pillars.map((x, i) => (
+            {pillars.map((x) => (
               <div key={x.title} className={p.row}>
-                <span className={p.num}>0{i + 1}</span>
+                <DotArt name={x.art} className={p.glyph} />
                 <h2 className="h3">{x.title}</h2>
                 <p>{x.long}</p>
               </div>
@@ -50,38 +60,25 @@ export default function About() {
       <section className="wrap">
         <div className="section-head">
           <p className="eyebrow">What we do</p>
-          <h2 className="h2">
-            Research, open source and hardware.
-          </h2>
+          <h2 className="h2">The whole path, from algorithms to hardware.</h2>
         </div>
-        <div className={p.trio}>
-          <div>
-            <h3 className="h3">Research</h3>
-            <p>Questions about how intelligence can live closer to people: on devices, in memory, across data that stays where it is.</p>
-            <Link href="/research" className="link-arrow">
-              Research &amp; Insights →
-            </Link>
-          </div>
-          <div>
-            <h3 className="h3">Open source</h3>
-            <p>Toolkits for packaging, optimizing and governing models, published with their evidence and their limits.</p>
-            <Link href="/research" className="link-arrow">
-              Projects →
-            </Link>
-          </div>
-          <div>
-            <h3 className="h3">Hardware</h3>
-            <p>ORBIT, a concept for a wearable you build from modules, around your own day.</p>
-            <Link href="/products" className="link-arrow">
-              ORBIT →
-            </Link>
-          </div>
+        <div className={p.four}>
+          {strands.map((x) => (
+            <div key={x.id}>
+              <h3 className="h3">{x.title}</h3>
+              <p className={p.why}>{x.line}</p>
+              <p>{WORK[x.id].text}</p>
+              <Link href={WORK[x.id].href} className="link-arrow">
+                {WORK[x.id].link} →
+              </Link>
+            </div>
+          ))}
         </div>
       </section>
 
       <section className="section">
         <div className="wrap">
-          <div className={p.split}>
+          <div className="halves">
             <p className="eyebrow">How we work</p>
             <div>
               <p className={p.statement}>
